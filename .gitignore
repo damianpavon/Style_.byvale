@@ -1,0 +1,17 @@
+# Secretos y entorno
+.env
+
+# Base de datos local de desarrollo
+storage/*.sqlite
+
+# Archivos subidos por clientas y panel (se conservan solo las carpetas)
+public/uploads/*
+!public/uploads/.gitkeep
+!public/uploads/.htaccess
+
+# Sistema y editores
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.log

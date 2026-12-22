@@ -1,0 +1,37 @@
+# Despliegue manual: desde GitHub → pestaña Actions → "Desplegar a AWS" → Run workflow.
+# No se ejecuta solo al hacer push, para que nada cambie en el sitio sin que tú lo decidas.
+#
+# Antes de usarlo, crea estos "secrets" en GitHub (Settings → Secrets and variables → Actions):
+#   EC2_HOST       la IP elástica o el dominio del servidor
+#   EC2_USER       ubuntu
+#   EC2_SSH_KEY    el contenido completo del archivo .pem (llave privada)
+#   EC2_KNOWN_HOST la línea de known_hosts del servidor (ver DEPLOY_AWS.md, paso 13)
+name: Desplegar a AWS
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      EC2_HOST: ${{ secrets.EC2_HOST }}
+      EC2_USER: ${{ secrets.EC2_USER }}
+      EC2_SSH_KEY: ${{ secrets.EC2_SSH_KEY }}
+      EC2_KNOWN_HOST: ${{ secrets.EC2_KNOWN_HOST }}
+    steps:
+      - name: Preparar llave SSH
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$EC2_SSH_KEY" > ~/.ssh/id_deploy
+          chmod 600 ~/.ssh/id_deploy
+          printf '%s\n' "$EC2_KNOWN_HOST" > ~/.ssh/known_hosts
+
+      - name: Actualizar el servidor
+        run: |
+          ssh -i ~/.ssh/id_deploy -o StrictHostKeyChecking=yes \
+            "$EC2_USER@$EC2_HOST" \
+            "cd /var/www/stylebyvale && ./scripts/deploy.sh"
